@@ -27,23 +27,17 @@ function checkRateLimit(ip: string, action: string, limit: number, windowMs: num
 
 export function assertSameOrigin(req: NextRequest) {
   if (req.method === "GET" || req.method === "HEAD") return true;
-  const origin = req.headers.get("origin");
-  const allowed = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!origin) {
-    const referer = req.headers.get("referer");
-    if (!referer) return false;
-    try {
-      return new URL(referer).origin === (allowed ? new URL(allowed).origin : process.env.NODE_ENV === "production" ? "" : req.nextUrl.origin);
-    } catch {
-      return false;
-    }
+  const origin = req.headers.get("origin") || (req.headers.get("referer") ? new URL(req.headers.get("referer")!).origin : null);
+  if (!origin) return false;
+
+  const validOrigins = new Set<string>();
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    try { validOrigins.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin); } catch {}
   }
-  try {
-    const allowedOrigin = allowed ? new URL(allowed).origin : process.env.NODE_ENV === "production" ? "" : req.nextUrl.origin;
-    return Boolean(allowedOrigin && origin === allowedOrigin);
-  } catch {
-    return false;
-  }
+  try { validOrigins.add(req.nextUrl.origin); } catch {}
+  if (process.env.NODE_ENV === "production") validOrigins.add("https://mlazema-market.onrender.com");
+
+  return validOrigins.has(origin);
 }
 
 export function jsonError(message: string, status = 400) {
