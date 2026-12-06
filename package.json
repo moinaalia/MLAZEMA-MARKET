@@ -14,7 +14,8 @@
     "owner:setup": "node scripts/promote-owner.mjs",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate deploy",
-    "db:backup": "node scripts/backup-db.mjs"
+    "db:backup": "node scripts/backup-db.mjs",
+    "delivery:setup": "node scripts/setup-delivery-zones.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
