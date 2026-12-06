@@ -195,6 +195,12 @@ export default function CartCheckout() {
             <label>Quartier<input name="quarter" autoComplete="address-level3" minLength={2} maxLength={80} required /></label>
             <label>Adresse détaillée<textarea name="address" autoComplete="street-address" minLength={5} maxLength={300} rows={3} required /></label>
             <label>Instructions (facultatif)<textarea name="instructions" maxLength={500} rows={2} /></label>
+            {selectedZone && (
+              <div className="delivery-preview" role="status">
+                <strong>{selectedZone.island} · {selectedZone.locality}</strong>
+                <span>Frais de livraison : {money(selectedZone.feeKmf)}</span>
+              </div>
+            )}
             <div className="checkout-total"><span>Livraison</span><strong>{selectedZone ? money(selectedZone.feeKmf) : "À configurer"}</strong></div>
             <div className="checkout-total grand-total"><span>Total à régler à la livraison</span><strong>{money(total)}</strong></div>
             <button className="checkout-submit" type="submit" disabled={submitting || !selectedZone || items.some((item) => !item.available || item.priceKmf === null)}>

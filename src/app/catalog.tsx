@@ -58,6 +58,8 @@ export default function Catalog() {
   const [message, setMessage] = useState("");
   const [addingId, setAddingId] = useState("");
   const [visitCount, setVisitCount] = useState<number | null>(null);
+  const [todayVisitCount, setTodayVisitCount] = useState<number | null>(null);
+  const [totalVisitCount, setTotalVisitCount] = useState<number | null>(null);
   const copy = text[language];
 
   useEffect(() => {
@@ -85,7 +87,12 @@ export default function Catalog() {
       body: JSON.stringify(visitorId ? { visitorId } : {}),
     })
       .then((response) => response.ok ? response.json() : null)
-      .then((result: { uniqueVisitors: number } | null) => { if (result) setVisitCount(result.uniqueVisitors); })
+      .then((result: { uniqueVisitors: number; todayVisits: number; totalVisits: number } | null) => {
+        if (!result) return;
+        setVisitCount(result.uniqueVisitors);
+        setTodayVisitCount(result.todayVisits);
+        setTotalVisitCount(result.totalVisits);
+      })
       .catch(() => undefined);
   }, []);
 
@@ -125,7 +132,13 @@ export default function Catalog() {
           <p className="eyebrow">{language === "fr" ? "Livraison à Grande Comore" : "Ufikishaji Grande Comore"}</p>
           <h1>{(language === "fr" ? data.settings.heroTitleFr : data.settings.heroTitleSh) || (language === "fr" ? "Vos courses, livrées simplement." : "Bidhaa zako, kwa urahisi.")}</h1>
           <p>{(language === "fr" ? data.settings.heroSubtitleFr : data.settings.heroSubtitleSh) || (language === "fr" ? "Alimentation générale, disponible à Grande Comore." : "Vyakula na mahitaji, Grande Comore.")}</p>
-          {visitCount !== null && <p className="visitor-count">{language === "fr" ? `Déjà consulté par ${new Intl.NumberFormat("fr-FR").format(visitCount)} visiteurs` : `Imeshaangaliwa na wageni ${new Intl.NumberFormat("fr-FR").format(visitCount)}`}</p>}
+          {(todayVisitCount !== null || totalVisitCount !== null) && (
+            <p className="visitor-count">
+              {language === "fr"
+                ? `Visites aujourd’hui : ${new Intl.NumberFormat("fr-FR").format(todayVisitCount ?? 0)} · Total : ${new Intl.NumberFormat("fr-FR").format(totalVisitCount ?? 0)}`
+                : `Mazingira ya leo: ${new Intl.NumberFormat("fr-FR").format(todayVisitCount ?? 0)} · Jumla: ${new Intl.NumberFormat("fr-FR").format(totalVisitCount ?? 0)}`}
+            </p>
+          )}
         </div>
       </section>
     <section className="catalog-section" aria-labelledby="catalog-title">
@@ -189,8 +202,6 @@ export default function Catalog() {
         </div>
         <aside className="delivery-note">
           <strong>{copy.delivery}</strong>
-          {(language === "fr" ? data.settings.deliveryInfoFr : data.settings.deliveryInfoSh) && <p>{language === "fr" ? data.settings.deliveryInfoFr : data.settings.deliveryInfoSh}</p>}
-          {data.deliveryZones.length > 0 && <ul>{data.deliveryZones.map((zone) => <li key={zone.id}>{zone.island} · {zone.locality} — {money(zone.feeKmf)}</li>)}</ul>}
         </aside>
       </div>
     </section>

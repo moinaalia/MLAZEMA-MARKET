@@ -30,7 +30,14 @@ export async function POST(req: NextRequest) {
     SELECT COUNT(DISTINCT "visitorHash")::bigint AS count FROM "SiteVisit"
   `;
 
-  const response = NextResponse.json({ uniqueVisitors: Number(uniqueVisitors?.count ?? 0) });
+  const todayCount = await prisma.siteVisit.count({ where: { visitedDay } });
+  const totalCount = await prisma.siteVisit.count();
+
+  const response = NextResponse.json({
+    uniqueVisitors: Number(uniqueVisitors?.count ?? 0),
+    todayVisits: todayCount,
+    totalVisits: totalCount,
+  });
   response.cookies.set(VISITOR_COOKIE, visitorId, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
