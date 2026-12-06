@@ -20,6 +20,7 @@ type AdminOrder = {
   status: OrderStatus;
   createdAt: string;
   items: OrderItem[];
+  paymentMethod: "CASH" | "MVOLA";
 };
 type DeliveryZone = { id: string; island: string; locality: string; feeKmf: number; active: boolean };
 
@@ -98,8 +99,9 @@ export default function AdminWorkspace({ initialOrders, initialZones }: { initia
                   </select></label>
                 </div>
                 <div className="admin-order-details">
-                  <div><strong>{order.customerName}</strong><p><a href={`tel:${order.phone}`}>{order.phone}</a></p><p>{order.island} · {order.locality}, {order.quarter}</p><p>{order.address}</p>{order.instructions && <p>Note : {order.instructions}</p>}</div>
+                  <div><strong>{order.customerName}</strong><p><a href={`tel:${order.phone}`}>{order.phone}</a></p><p>{order.island} · {order.locality}, {order.quarter}</p><p>{order.address}</p><p>Paiement : <strong>{order.paymentMethod === "MVOLA" ? "MVola" : "Espèces / cash"}</strong></p>{order.instructions && <p>Note : {order.instructions}</p>}</div>
                   <div className="admin-order-items">{order.items.map((item, index) => <p key={`${order.id}-${index}`}>{item.quantity} × {item.nameSnapshot} <span>{money(item.unitPriceKmf * item.quantity)}</span></p>)}<p>Articles <span>{money(order.subtotalKmf)}</span></p><p>Livraison <span>{money(order.deliveryFeeKmf)}</span></p><strong>Total <span>{money(order.totalKmf)}</span></strong></div>
+                  <div className="admin-order-payment"><strong>Méthode de paiement :</strong> {order.paymentMethod === "CASH" ? "Espèces" : "MVOLA"}</div>
                 </div>
               </article>
             ))}

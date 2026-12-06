@@ -30,6 +30,7 @@ export default function CartCheckout() {
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackError, setFeedbackError] = useState("");
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "MVOLA">("CASH");
 
   async function loadCart() {
     const response = await fetch("/api/cart");
@@ -84,6 +85,7 @@ export default function CartCheckout() {
           address: form.get("address"),
           instructions: form.get("instructions"),
           deliveryZoneId: zoneId,
+          paymentMethod,
         }),
       });
       const data = await response.json();
@@ -133,6 +135,7 @@ export default function CartCheckout() {
         <h1>Merci pour votre commande.</h1>
         <p>Référence <strong>{order.number}</strong></p>
         <p>Total à régler à la livraison : <strong>{money(order.totalKmf)}</strong></p>
+        <p>Mode de paiement : <strong>{paymentMethod === "MVOLA" ? "MVola" : "Espèces / cash"}</strong></p>
         {feedbackSent ? <p className="notice" role="status">Merci pour votre commentaire.</p> : (
           <form className="feedback-form" onSubmit={sendFeedback}>
             <h2>Votre avis</h2>
@@ -203,6 +206,11 @@ export default function CartCheckout() {
             )}
             <div className="checkout-total"><span>Livraison</span><strong>{selectedZone ? money(selectedZone.feeKmf) : "À configurer"}</strong></div>
             <div className="checkout-total grand-total"><span>Total à régler à la livraison</span><strong>{money(total)}</strong></div>
+            <fieldset className="payment-method">
+              <legend>Mode de paiement</legend>
+              <label><input type="radio" name="paymentMethod" value="CASH" checked={paymentMethod === "CASH"} onChange={() => setPaymentMethod("CASH")} /> Espèces / cash à la livraison</label>
+              <label><input type="radio" name="paymentMethod" value="MVOLA" checked={paymentMethod === "MVOLA"} onChange={() => setPaymentMethod("MVOLA")} /> MVola</label>
+            </fieldset>
             <button className="checkout-submit" type="submit" disabled={submitting || !selectedZone || items.some((item) => !item.available || item.priceKmf === null)}>
               {submitting ? "Enregistrement…" : "Enregistrer la commande"}
             </button>

@@ -11,6 +11,7 @@ const schema = z.object({
   customerName: z.string().trim().min(2).max(80), phone: z.string().trim().regex(/^\+269\d{7}$/),
   quarter: z.string().trim().min(2).max(80), address: z.string().trim().min(5).max(300),
   instructions: z.string().trim().max(500).default(""), deliveryZoneId: z.string().cuid(),
+  paymentMethod: z.enum(["CASH", "MVOLA"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
         number, userId: session?.sub, customerName: parsed.data.customerName, phone: parsed.data.phone,
         island: zone.island, locality: zone.locality, quarter: parsed.data.quarter, address: parsed.data.address,
         instructions: parsed.data.instructions, deliveryZoneId: zone.id, deliveryFeeKmf: zone.feeKmf,
-        subtotalKmf, totalKmf,
+        subtotalKmf, totalKmf, paymentMethod: parsed.data.paymentMethod,
         items: { create: snapshots },
       } });
       await tx.loyaltyAccount.upsert({

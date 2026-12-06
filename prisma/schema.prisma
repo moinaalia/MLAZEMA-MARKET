@@ -27,6 +27,11 @@ enum FeedbackStatus {
   REVIEWED
 }
 
+enum PaymentMethod {
+  CASH
+  MVOLA
+}
+
 model User {
   id String @id @default(cuid())
   name String
@@ -116,6 +121,7 @@ model Order {
   subtotalKmf Int
   totalKmf Int
   status OrderStatus @default(PENDING)
+  paymentMethod PaymentMethod @default(CASH)
   items OrderItem[]
   feedback CustomerFeedback?
   loyaltyTransactions LoyaltyTransaction[]
