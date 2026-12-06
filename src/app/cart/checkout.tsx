@@ -43,7 +43,7 @@ export default function CartCheckout() {
     Promise.all([loadCart(), fetch("/api/delivery-zones").then((response) => response.json())])
       .then(([, zoneData]) => {
         setZones(zoneData.zones);
-        setZoneId(zoneData.zones[0]?.id ?? "");
+        setZoneId("");
       })
       .catch(() => setError("Impossible de charger les informations du panier."))
       .finally(() => setLoading(false));
@@ -120,6 +120,20 @@ export default function CartCheckout() {
     }
   }
 
+  function normalizePlace(value: string) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("fr-FR");
+  }
+
+  function selectVillage(value: string) {
+    const normalized = normalizePlace(value);
+    if (!normalized) return;
+    const matchedZone = zones.find((zone) => {
+      const locality = normalizePlace(zone.locality);
+      return normalized === locality || normalized.includes(locality) || locality.includes(normalized);
+    });
+    if (matchedZone) setZoneId(matchedZone.id);
+  }
+
   const subtotal = items.reduce((sum, item) => sum + (item.priceKmf ?? 0) * item.quantity, 0);
   const selectedZone = zones.find((zone) => zone.id === zoneId);
   const total = subtotal + (selectedZone?.feeKmf ?? 0);
@@ -189,13 +203,13 @@ export default function CartCheckout() {
             <h2>Livraison</h2>
             <label>Zone de livraison
               <select value={zoneId} onChange={(event) => setZoneId(event.target.value)} required disabled={zones.length === 0}>
-                {zones.length === 0 && <option value="">Aucune zone configurée</option>}
+                <option value="">Sélectionnez ou saisissez votre quartier</option>
                 {zones.map((zone) => <option value={zone.id} key={zone.id}>{zone.island} · {zone.locality} — {money(zone.feeKmf)}</option>)}
               </select>
             </label>
             <label>Nom complet<input name="customerName" autoComplete="name" minLength={2} maxLength={80} required /></label>
             <label>Téléphone<input name="phone" type="tel" autoComplete="tel" placeholder="+2691234567" pattern="\+269[0-9]{7}" required /></label>
-            <label>Quartier<input name="quarter" autoComplete="address-level3" minLength={2} maxLength={80} required /></label>
+            <label>Quartier<input name="quarter" autoComplete="address-level3" minLength={2} maxLength={80} required onChange={(event) => selectVillage(event.target.value)} /></label>
             <label>Adresse détaillée<textarea name="address" autoComplete="street-address" minLength={5} maxLength={300} rows={3} required /></label>
             <label>Instructions (facultatif)<textarea name="instructions" maxLength={500} rows={2} /></label>
             {selectedZone && (
